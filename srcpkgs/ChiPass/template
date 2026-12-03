@@ -1,11 +1,8 @@
 # Template file for 'ChiPass'
 pkgname=ChiPass
-version=2026.09.0
+version=2026.11.2
 revision=1
 build_style=cmake
-# Release 2026.09.0 is missing toplevel directory
-create_worksrc=yes
-build_worksrc=ChiPass-$version
 cmake_builddir=ChiPass-$version
 configure_args="-DCHIPASS_WITH_TESTS=ON -DCHIPASS_WITH_UPDATE_CHECK=OFF
  -DCHIPASS_WITH_MANUAL=$(vopt_if manual ON OFF)
@@ -26,14 +23,14 @@ makedepends="qt6-svg-devel qt6-qt5compat-devel qt6-base-devel qt6-base-private-d
  $(vopt_if keeshare minizip-devel)
  $(vopt_if yubikey pcsclite-devel)"
 checkdepends="dbus"
-short_desc="A cross-platform secure password manager"
+short_desc="Cross-platform secure password manager"
 maintainer="ConfuSomu <ConfuSomu@twilightsparkle.space>"
-license="GPL-3.0-or-later, BSD-3-Clause, CC0-1.0, LGPL-2.0-only, LGPL-2.1-only,
- LGPL-3.0-or-later, Nokia-Qt-exception-1.1, MIT, BSL-1.0"
+license="(GPL-2 OR GPL-3) AND CC-BY-SA-4.0 AND MIT AND CC0-1.0 AND Apache-2.0
+ AND (LGPL-2.1-only OR GPL-3.0) AND LGPL-2.1-only AND GPL-2.0-or-later AND BSD-2-Clause"
 homepage="https://chipass.org/"
 changelog="https://codeberg.org/ChiPass/ChiPass/src/tag/v${version}/CHANGELOG.md"
 distfiles="https://codeberg.org/ChiPass/ChiPass/releases/download/v${version}/ChiPass-${version}-source.tar.bz2"
-checksum=0e0fa8d3ccd3652c04bb82226fc85a6af505b60325a8f09ab94fcb4a6013f8a8
+checksum=92ab6f01d21bdbfe3f462b01fd686873983f54bd627ce0a7b567f12a3eec1de0
 
 build_options="autotype browser fdosecrets keeshare manual network passkey sshagent yubikey"
 desc_option_autotype="Include auto-type (emulation of keyboard input)"
@@ -49,8 +46,13 @@ build_options_default="autotype browser fdosecrets keeshare manual network passk
 
 post_install() {
 	vlicense COPYING
-	vlicense LICENSE.BSD
+	vlicense LICENSE.BSD-2-CLAUSE
+	vlicense LICENSE.CC-BY-SA-4.0
+	vlicense LICENSE.CC0
 	vlicense LICENSE.MIT
+	vlicense LICENSE.LGPL-2.1
+	vlicense LICENSE.MIT
+	vlicense LICENSE.NOKIA-LGPL-EXCEPTION
 }
 
 do_check() {
@@ -60,9 +62,8 @@ do_check() {
 	export XDG_RUNTIME_DIR="/tmp/rt"
 
 	# Ignore failed tests
-	# This is similar to keepassxc template
+	# Clipboard works when testing manually
 	# Fails on:
-	# - TestEntryModel::testAttributesModel()
 	# - TestCli::testClip()
 	QT_QPA_PLATFORM=vnc ninja -C ChiPass-$version test || true
 }
